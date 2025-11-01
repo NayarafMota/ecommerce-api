@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel - Ecommerce API</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 2rem;
+    }
+    section {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.1);
+      max-width: 600px;
+    }
+    input {
+      margin: 4px;
+      padding: 8px;
+      width: 90%;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      padding: 8px 14px;
+      border: none;
+      background: #3b82f6;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    button:hover { background: #2563eb; }
+    pre {
+      background: #eee;
+      padding: 10px;
+      border-radius: 6px;
+      max-width: 600px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <h1> Painel de Testes - Ecommerce API</h1>
+
+  <section>
+    <h2>🔐 Login</h2>
+    <input id="email" placeholder="E-mail" value="nayara@example.com"><br>
+    <input id="password" type="password" placeholder="Senha" value="123456"><br>
+    <button onclick="login()">Login</button>
+    <button onclick="logout()">Logout</button>
+  </section>
+
+  <section>
+    <h2>📦 Produtos</h2>
+    <button onclick="getProducts()">Listar Produtos</button>
+  </section>
+
+  <section>
+    <h2>🏷️ Categorias</h2>
+    <button onclick="getCategories()">Listar Categorias</button>
+  </section>
+
+  <section>
+    <h2>🧾 Pedidos</h2>
+    <button onclick="getOrders()">Listar Meus Pedidos</button>
+  </section>
+
+  <button onclick="window.location.href='index.html'">⬅️ Voltar</button>
+
+  <h3>Resposta da API:</h3>
+  <pre id="output">Aguardando...</pre>
+
+  <script>
+    const API = "http://127.0.0.1:8000/api";
+    let token = "";
+
+    async function login() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      const response = await fetch(`${API}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await response.json();
+      document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+
+      if (data.token) {
+        token = data.token;
+        alert("✅ Login realizado com sucesso!");
+      } else {
+        alert("❌ Falha no login.");
+      }
+    }
+
+    async function logout() {
+      if (!token) return alert("Faça login primeiro!");
+      const response = await fetch(`${API}/auth/logout`, {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + token, "Accept": "application/json" }
+      });
+      const data = await response.json();
+      document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+      token = "";
+    }
+
+    async function getProducts() {
+      const res = await fetch(`${API}/products`);
+      document.getElementById("output").textContent = JSON.stringify(await res.json(), null, 2);
+    }
+
+    async function getCategories() {
+      const res = await fetch(`${API}/categories`);
+      document.getElementById("output").textContent = JSON.stringify(await res.json(), null, 2);
+    }
+
+    async function getOrders() {
+      if (!token) return alert("⚠️ Faça login primeiro!");
+      const res = await fetch(`${API}/orders`, {
+        headers: { "Authorization": "Bearer " + token, "Accept": "application/json" }
+      });
+      document.getElementById("output").textContent = JSON.stringify(await res.json(), null, 2);
+    }
+  </script>
+
+</body>
+</html>
